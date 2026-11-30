@@ -1,0 +1,9 @@
+{
+  "users": [
+    { "id": "1", "email": "admin@test.com", "name": "Администратор" }
+  ],
+  "contacts": [
+    { "id": "1", "name": "Иван Петров", "phone": "+380 50 123 45 67", "email": "ivan@example.com" },
+    { "id": "2", "name": "Анна Смирнова", "phone": "+380 67 987 65 43", "email": "anna@example.com" }
+  ]
+}
