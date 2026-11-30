@@ -1,6 +1,8 @@
 import { Routes, Route, Navigate } from 'react-router';
 import { Navbar } from './components/Navbar';
 import { ProtectedRoute } from './components/ProtectedRoute';
+import { LoginPage } from './pages/LoginPage';
+import { AboutPage } from './pages/AboutPage';
 
 export default function App() {
   return (
@@ -9,8 +11,8 @@ export default function App() {
       <main style={{ maxWidth: '800px', margin: '2rem auto', padding: '0 1rem' }}>
         <Routes>
           {/* Публичные маршруты */}
-          <Route path="/login" element={<h2>Страница входа и регистрации</h2>} />
-          <Route path="/about" element={<h2>О программе</h2>} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/about" element={<AboutPage />} />
 
           {/* Приватные маршруты (доступны только после входа) */}
           <Route element={<ProtectedRoute />}>

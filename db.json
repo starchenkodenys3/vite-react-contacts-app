@@ -1,9 +1,29 @@
 {
   "users": [
-    { "id": "1", "email": "admin@test.com", "name": "Администратор" }
+    {
+      "id": "1",
+      "email": "admin@test.com",
+      "name": "Администратор"
+    },
+    {
+      "email": "user@user.com",
+      "name": "user ",
+      "id": "ORfc_04Dzz8"
+    }
   ],
   "contacts": [
-    { "id": "1", "name": "Иван Петров", "phone": "+380 50 123 45 67", "email": "ivan@example.com" },
-    { "id": "2", "name": "Анна Смирнова", "phone": "+380 67 987 65 43", "email": "anna@example.com" }
-  ]
+    {
+      "id": "1",
+      "name": "Иван Петров",
+      "phone": "+380 50 123 45 67",
+      "email": "ivan@example.com"
+    },
+    {
+      "id": "2",
+      "name": "Анна Смирнова",
+      "phone": "+380 67 987 65 43",
+      "email": "anna@example.com"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
 }
