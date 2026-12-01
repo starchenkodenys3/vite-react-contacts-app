@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react';
+import { useState } from 'react';
+import type { FormEvent} from 'react';
 import { useNavigate } from 'react-router';
 import { useMutation } from '@tanstack/react-query';
 import { findUserByEmail, registerUser } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
+import { ROUTES } from '../config/routes';
 import styles from './LoginPage.module.scss';
 
 export const LoginPage = () => { 
@@ -24,13 +26,13 @@ export const LoginPage = () => {
                 return;
             }
             login(foundUser);
-            navigate('/contacts');
+            navigate(ROUTES.contacts);
         },
         onError: () => setErrorMsg('Server connection error!'),
     });
 
     // Мутация для РЕГИСТРАЦИИ (проверяем, не занят ли email, и создаем пользователя)
-    const regiterMutation = useMutation({
+    const registerMutation = useMutation({
         mutationFn: async () => { 
             const isUserExist = await findUserByEmail(email);
             if (isUserExist) { 
@@ -40,7 +42,7 @@ export const LoginPage = () => {
         },
         onSuccess: (createdUser) => { 
             login(createdUser);
-            navigate('/contacts');
+            navigate(ROUTES.contacts);
         },
         onError: (err: Error) => setErrorMsg(err.message),
     })
@@ -50,14 +52,14 @@ export const LoginPage = () => {
         setErrorMsg('');
 
         if (isRegister) {
-            regiterMutation.mutate();
+            registerMutation.mutate();
         }
         else { 
             loginMutation.mutate(email);
         }
     }
 
-    const isPending = loginMutation.isPaused || regiterMutation.isPending;
+    const isPending = loginMutation.isPending || registerMutation.isPending;
 
     return (
         <div className={styles.card}>
@@ -67,27 +69,27 @@ export const LoginPage = () => {
                     className={`${styles.tab} ${!isRegister ? styles.activeTab : ''}`}
                     onClick={() => { setIsRegister(false); setErrorMsg(''); }}
                 >
-                    Вход
+                    Sign in
                 </button>
                 <button
                     type="button"
                     className={`${styles.tab} ${isRegister ? styles.activeTab : ''}`}
                     onClick={() => { setIsRegister(true); setErrorMsg(''); }}
                 >
-                    Регистрация
+                    Sign up
                 </button>
             </div>
 
             <form onSubmit={handleSubmit} className={styles.form}>
                 {isRegister && (
                     <div className={styles.field}>
-                        <label>Ваше имя</label>
+                        <label>Your name</label>
                         <input
                             type="text"
                             required
                             value={name}
                             onChange={(e) => setName(e.target.value)}
-                            placeholder="Иван"
+                            placeholder="Enter your name here"
                         />
                     </div>
                 )}
@@ -99,14 +101,14 @@ export const LoginPage = () => {
                         required
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
-                        placeholder="admin@test.com"
+                        placeholder="Enter your e-mail here"
                     />
                 </div>
 
                 {errorMsg && <p className={styles.error}>{errorMsg}</p>}
 
                 <button type="submit" disabled={isPending} className={styles.submitBtn}>
-                    {isPending ? 'Загрузка...' : isRegister ? 'Зарегистрироваться' : 'Войти'}
+                    {isPending ? 'Loading...' : isRegister ? 'Sign up' : 'Sign in'}
                 </button>
             </form>
         </div>

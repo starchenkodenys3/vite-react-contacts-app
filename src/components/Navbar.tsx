@@ -1,6 +1,7 @@
 // Шапка навигации 
 import { NavLink, useNavigate } from 'react-router';
 import { useAuth } from '../context/AuthContext';
+import { ROUTES } from '../config/routes';
 import styles from './Navbar.module.scss';
 
 export function Navbar() { 
@@ -9,28 +10,27 @@ export function Navbar() {
 
     const handleLogout = () => { 
         logout();
-        navigate('/login');
+        navigate(ROUTES.login);
     }
 
     // Типизируем параметр isActive от NavLink
     const getLinkClass = ({ isActive }: { isActive: boolean }) =>
         isActive ? `${styles.link} ${styles.active}`: styles.link;
 
-
     return (
         <header className={styles.header}>
             <nav className={styles.nav}>
                 {user && (
                     <>
-                        <NavLink to="/contacts" className={getLinkClass}>
+                        <NavLink to={ROUTES.contacts} className={getLinkClass}>
                             Contacts
                         </NavLink>
-                        <NavLink to="/contacts/new" className={getLinkClass}>
+                        <NavLink to={ROUTES.newContact} className={getLinkClass}>
                             Add contact
                         </NavLink>
                     </>
                 )}
-                <NavLink to="/about" className={getLinkClass}>
+                <NavLink to={ROUTES.about} className={getLinkClass}>
                     About
                 </NavLink>                
             </nav>
@@ -38,14 +38,14 @@ export function Navbar() {
             <div className={styles.userBlock}>
                 {user ? (
                     <>
-                        <span>Привет, {user.name}!</span>
+                        <span>Hi, {user.name}!</span>
                         <button onClick={handleLogout} className={styles.logoutBtn}>
-                            Выйти
+                            Sign out
                         </button>
                     </>
                 ) : (
-                    <NavLink to="/login" className={getLinkClass}>
-                        Войти
+                    <NavLink to={ROUTES.login} className={getLinkClass}>
+                        Sign in
                     </NavLink>
                  )}
             </div>           
