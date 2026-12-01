@@ -9,6 +9,11 @@
       "email": "user@user.com",
       "name": "user ",
       "id": "ORfc_04Dzz8"
+    },
+    {
+      "email": "denys@test.com",
+      "name": "Denys",
+      "id": "cK-MPGIlh7c"
     }
   ],
   "contacts": [
@@ -23,6 +28,12 @@
       "name": "testwqw",
       "phone": "1212",
       "email": "y@y.com"
+    },
+    {
+      "name": "Denys",
+      "phone": "098765541",
+      "email": "denys@gmail.tst",
+      "id": "spMuC_gij1A"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

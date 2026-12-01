@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent  } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getContactById, createContact, updateContact } from '../api/endpoints';
@@ -57,13 +57,22 @@ export const ContactFormPage = () => {
 
 
     // обработчик Submit 
-    const handleSubmit = (event: FormEvent<HTMLFormElement>) => { 
+    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => { 
         event.preventDefault();
+
+        const trimmedData = {
+            name: name.trim(),
+            phone: phone.trim(),
+            email: email.trim()
+        };
+
+        if (!trimmedData.name || !trimmedData.phone || !trimmedData.email) return;
+
         if (isEditMode && id) {
-            updateMutation.mutate({ id:id!, name, phone, email });
+            updateMutation.mutate({ id:id!, ...trimmedData });
         }
         else { 
-            createMutation.mutate({ name, phone, email });
+            createMutation.mutate(trimmedData);
         }
 
     }

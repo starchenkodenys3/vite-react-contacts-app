@@ -1,10 +1,13 @@
 :root {
+    --color-bg-page: #f8fafc;
     /* Основные цвета (Акцент) */
     --color-primary: #0284c7;
     --color-primary-hover: #0369a1;
     --color-primary-focus: rgba(2, 132, 199, 0.15);
+    --color-accent-light: #38bdf8;
 
     /* Нейтральные / Второстепенные */
+    --color-bg-header: #1e293b;
     --color-bg-surface: #ffffff;
     --color-bg-secondary: #f1f5f9;
     --color-bg-secondary-hover: #e2e8f0;
@@ -19,6 +22,7 @@
 
     /* Ошибки / Удаление */
     --color-danger: #dc2626;
+    --color-danger-light: #ef4444;
     --color-danger-bg: #fee2e2;
     --color-danger-bg-hover: #fecaca;
 }

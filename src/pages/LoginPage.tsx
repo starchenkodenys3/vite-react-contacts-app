@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { FormEvent} from 'react';
+import type { SubmitEvent } from 'react';
 import { useNavigate } from 'react-router';
 import { useMutation } from '@tanstack/react-query';
 import { findUserByEmail, registerUser } from '../api/endpoints';
@@ -34,7 +34,7 @@ export const LoginPage = () => {
     // Мутация для РЕГИСТРАЦИИ (проверяем, не занят ли email, и создаем пользователя)
     const registerMutation = useMutation({
         mutationFn: async () => { 
-            const isUserExist = await findUserByEmail(email);
+            const isUserExist = await findUserByEmail({ email });
             if (isUserExist) { 
                 throw new Error('This e-mail already exists!');        
             }
@@ -47,7 +47,7 @@ export const LoginPage = () => {
         onError: (err: Error) => setErrorMsg(err.message),
     })
 
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => { 
+    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => { 
         e.preventDefault();
         setErrorMsg('');
 
@@ -55,7 +55,7 @@ export const LoginPage = () => {
             registerMutation.mutate();
         }
         else { 
-            loginMutation.mutate(email);
+            loginMutation.mutate({ email });
         }
     }
 

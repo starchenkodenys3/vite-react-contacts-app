@@ -1,10 +1,10 @@
 // Запросы для контактов и пользователей 
 import { apiClient } from './client';
-import type { Contact, ContactInput, User, UserInput } from '../types/index';
+import type { Contact, ContactInput, User, UserInput, LoginInput } from '../types/index';
 
 //--- Пользователи (Эмуляция входа/регистрации) ---
 // найти пользователя по e-mail
-export const findUserByEmail = async (email: string): Promise<User | null> => { 
+export const findUserByEmail = async ({ email } : LoginInput): Promise<User | null> => { 
     const { data } = await apiClient.get<User[]>('/users', {
         params: { email }, // фильтрация ?email=...
     });
@@ -12,9 +12,9 @@ export const findUserByEmail = async (email: string): Promise<User | null> => {
 }
 
 // регистрация 
-export const registerUser = async (newUser: UserInput) => { 
-    const response = await apiClient.post<User>('/users', newUser);
-    return response.data;
+export const registerUser = async (newUser: UserInput): Promise<User> => { 
+    const {data} = await apiClient.post('/users', newUser);
+    return data;
 }
 
 //--- Контакты ---
@@ -25,8 +25,8 @@ export const getContacts = async (): Promise<Contact[]> => {
 }
 
 // получить по id
-export const getContactById = async (id: string) => { 
-    const { data } = await apiClient.get<Contact>(`/contacts/${id}`);
+export const getContactById = async (id: string): Promise<Contact> => { 
+    const { data } = await apiClient.get(`/contacts/${id}`);
     return data;
 }
 
