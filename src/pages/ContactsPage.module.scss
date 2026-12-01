@@ -1,3 +1,5 @@
+@use '../styles/mixins' as *;
+
 .header {
     display: flex;
     justify-content: space-between;
@@ -6,16 +8,7 @@
 }
 
 .addBtn {
-    padding: 0.6rem 1.2rem;
-    background-color: #0284c7;
-    color: #fff;
-    text-decoration: none;
-    border-radius: 6px;
-    font-weight: 500;
-
-    &:hover {
-        background-color: #0369a1;
-    }
+    @include btn-primary(0.6rem 1.2rem, 6px);
 }
 
 .list {
@@ -25,24 +18,21 @@
 }
 
 .card {
+    @include card-surface(1.2rem 1.5rem, 0 1px 4px rgba(0, 0, 0, 0.08));
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 1.2rem 1.5rem;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
 }
 
 .info {
     h3 {
         margin: 0 0 0.4rem 0;
-        color: #0f172a;
+        color: var(--color-text-main);
     }
 
     p {
         margin: 0.2rem 0;
-        color: #475569;
+        color: var(--color-text-muted);
         font-size: 0.95rem;
     }
 }
@@ -53,42 +43,24 @@
 }
 
 .editBtn {
-    padding: 0.45rem 0.9rem;
-    background-color: #f1f5f9;
-    color: #0f172a;
-    text-decoration: none;
-    border-radius: 4px;
-    border: 1px solid #cbd5e1;
+    @include btn-secondary(0.45rem 0.9rem);
     font-size: 0.9rem;
-
-    &:hover {
-        background-color: #e2e8f0;
-    }
 }
 
 .deleteBtn {
-    padding: 0.45rem 0.9rem;
-    background-color: #fee2e2;
-    color: #dc2626;
-    border: 1px solid #fecaca;
-    border-radius: 4px;
-    cursor: pointer;
+    @include base-button(0.45rem 0.9rem);
+    background-color: var(--color-danger-bg);
+    color: var(--color-danger);
+    border: 1px solid var(--color-danger-bg-hover);
     font-size: 0.9rem;
 
-    &:hover {
-        background-color: #fecaca;
-    }
-
-    &:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
+    &:hover:not(:disabled) {
+        background-color: var(--color-danger-bg-hover);
     }
 }
 
 .empty {
+    @include card-surface(3rem, none);
     text-align: center;
-    padding: 3rem;
-    background: #fff;
-    border-radius: 8px;
-    color: #64748b;
+    color: var(--color-text-light);
 }

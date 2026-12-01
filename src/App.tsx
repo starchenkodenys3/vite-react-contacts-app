@@ -6,6 +6,7 @@ import { ContactsPage } from './pages/ContactsPage';
 import { ContactFormPage } from './pages/ContactFormPage';
 import { AboutPage } from './pages/AboutPage';
 import { ROUTES } from './config/routes';
+import './styles/variables.css';
 
 export default function App() {
   return (

@@ -1,0 +1,89 @@
+// Белая карточка с тенью (для форм, About и элементов списка)
+@mixin card-surface($padding: 2rem, $shadow: 0 2px 10px rgba(0, 0, 0, 0.08)) {
+    background: var(--color-bg-surface);
+    border-radius: 8px;
+    padding: $padding;
+    box-shadow: $shadow;
+}
+
+// Поле ввода (label + input)
+@mixin form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+
+    label {
+        font-weight: 500;
+        color: var(--color-text-secondary);
+        font-size: 0.95rem;
+    }
+
+    input {
+        padding: 0.6rem;
+        border: 1px solid var(--color-border);
+        border-radius: 4px;
+        font-size: 1rem;
+        color: var(--color-text-main);
+
+        &:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 2px var(--color-primary-focus);
+        }
+    }
+}
+
+// Базовая заготовка для любой кнопки
+@mixin base-button($padding: 0.65rem 1.2rem, $radius: 4px) {
+    padding: $padding;
+    border-radius: $radius;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background-color 0.15s ease;
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}
+
+// Главная синяя кнопка (Save, Sign in, Add new contact)
+@mixin btn-primary($padding: 0.65rem 1.2rem, $radius: 4px) {
+    @include base-button($padding, $radius);
+    background-color: var(--color-primary);
+    color: #fff;
+    border: none;
+
+    &:hover:not(:disabled) {
+        background-color: var(--color-primary-hover);
+    }
+
+    &:disabled {
+        background-color: var(--color-disabled);
+        opacity: 1;
+    }
+}
+
+// Второстепенная серая кнопка (Cancel, Edit)
+@mixin btn-secondary($padding: 0.65rem 1.2rem) {
+    @include base-button($padding);
+    background-color: var(--color-bg-secondary);
+    color: var(--color-text-main);
+    border: 1px solid var(--color-border);
+
+    &:hover:not(:disabled) {
+        background-color: var(--color-bg-secondary-hover);
+    }
+}
+
+// Красный текст ошибки
+@mixin error-text {
+    color: var(--color-danger);
+    font-size: 0.9rem;
+    margin: 0;
+}

@@ -1,10 +1,9 @@
+@use '../styles/mixins' as *;
+
 .card {
+    @include card-surface;
     max-width: 400px;
     margin: 2rem auto;
-    padding: 2rem;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
 }
 
 .tabs {
@@ -14,19 +13,18 @@
 }
 
 .tab {
+    @include btn-secondary(0.6rem);
     flex: 1;
-    padding: 0.6rem;
-    border: 1px solid #cbd5e1;
-    background: #f1f5f9;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: 500;
 }
 
 .activeTab {
-    background: #0284c7;
+    background: var(--color-primary);
     color: #fff;
-    border-color: #0284c7;
+    border-color: var(--color-primary);
+
+    &:hover:not(:disabled) {
+        background: var(--color-primary-hover);
+    }
 }
 
 .form {
@@ -36,35 +34,14 @@
 }
 
 .field {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
-
-    input {
-        padding: 0.6rem;
-        border: 1px solid #cbd5e1;
-        border-radius: 4px;
-        font-size: 1rem;
-    }
+    @include form-field;
 }
 
 .submitBtn {
-    padding: 0.75rem;
-    background: #0284c7;
-    color: #fff;
-    border: none;
-    border-radius: 4px;
+    @include btn-primary(0.75rem);
     font-size: 1rem;
-    cursor: pointer;
-
-    &:disabled {
-        background: #94a3b8;
-        cursor: not-allowed;
-    }
 }
 
 .error {
-    color: #dc2626;
-    font-size: 0.9rem;
-    margin: 0;
+    @include error-text;
 }

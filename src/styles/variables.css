@@ -1,0 +1,24 @@
+:root {
+    /* Основные цвета (Акцент) */
+    --color-primary: #0284c7;
+    --color-primary-hover: #0369a1;
+    --color-primary-focus: rgba(2, 132, 199, 0.15);
+
+    /* Нейтральные / Второстепенные */
+    --color-bg-surface: #ffffff;
+    --color-bg-secondary: #f1f5f9;
+    --color-bg-secondary-hover: #e2e8f0;
+    --color-border: #cbd5e1;
+    --color-disabled: #94a3b8;
+
+    /* Текст */
+    --color-text-main: #0f172a;
+    --color-text-secondary: #334155;
+    --color-text-muted: #475569;
+    --color-text-light: #64748b;
+
+    /* Ошибки / Удаление */
+    --color-danger: #dc2626;
+    --color-danger-bg: #fee2e2;
+    --color-danger-bg-hover: #fecaca;
+}

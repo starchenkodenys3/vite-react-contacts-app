@@ -1,0 +1,45 @@
+@use '../styles/mixins' as *;
+
+.card {
+    @include card-surface;
+    max-width: 450px;
+    margin: 2rem auto;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    h3 {
+        margin: 0 0 0.5rem 0;
+        color: var(--color-text-main);
+        font-size: 1.35rem;
+    }
+}
+
+.field {
+    @include form-field;
+}
+
+.buttonGroup {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+
+    p {
+        @include error-text;
+        width: 100%;
+        margin-bottom: 0.25rem;
+    }
+}
+
+.cancelButton {
+    @include btn-secondary;
+}
+
+.saveButton {
+    @include btn-primary;
+}

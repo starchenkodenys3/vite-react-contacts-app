@@ -3,7 +3,7 @@
     {
       "id": "1",
       "email": "admin@test.com",
-      "name": "Администратор"
+      "name": "admin"
     },
     {
       "email": "user@user.com",
@@ -13,16 +13,16 @@
   ],
   "contacts": [
     {
-      "id": "1",
-      "name": "Иван Петров",
-      "phone": "+380 50 123 45 67",
-      "email": "ivan@example.com"
-    },
-    {
       "id": "2",
       "name": "Анна Смирнова",
       "phone": "+380 67 987 65 43",
       "email": "anna@example.com"
+    },
+    {
+      "id": "TXOqD1FY5AM",
+      "name": "testwqw",
+      "phone": "1212",
+      "email": "y@y.com"
     }
   ],
   "$schema": "./node_modules/json-server/schema.json"

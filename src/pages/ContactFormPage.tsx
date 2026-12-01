@@ -4,7 +4,7 @@ import { useParams, useNavigate } from 'react-router';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getContactById, createContact, updateContact } from '../api/endpoints';
 import { ROUTES } from '../config/routes';
-import styles from './LoginPage.module.scss';
+import styles from './ContactFormPage.module.scss';
 
 export const ContactFormPage = () => { 
     const { id } = useParams();
@@ -30,10 +30,10 @@ export const ContactFormPage = () => {
     });
 
     useEffect(() => {
-        if (isEditMode) {
-            setName(data!?.name);
-            setEmail(data!?.email);
-            setPhone(data!?.phone);
+        if (data) {
+            setName(data.name);
+            setEmail(data.email);
+            setPhone(data.phone);
         }
     }, [data]);
 
@@ -59,11 +59,11 @@ export const ContactFormPage = () => {
     // обработчик Submit 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => { 
         event.preventDefault();
-        if (isEditMode) {
-            updateMutation.mutate()
+        if (isEditMode && id) {
+            updateMutation.mutate({ id:id!, name, phone, email });
         }
         else { 
-
+            createMutation.mutate({ name, phone, email });
         }
 
     }
@@ -76,38 +76,74 @@ export const ContactFormPage = () => {
     };
 
     const isSubmitting = createMutation.isPending || updateMutation.isPending;
+    const saveError = createMutation.error || updateMutation.error;
+
+
+    if (isLoadError) return <p>Loading error! {loadError.message}</p>
     
     return (
-        <form className={ styles.formCard} onSubmit={handleSubmit}>
-            <h3>{isEditMode?"Edit contact":"New contact"}</h3>
-            <div className={styles.fieldGroup}>
-                <label className={ styles.label} htmlFor="inputName">Name:</label>
-                <input
-                    className={styles.input}
-                    type="text"
-                    name="inputName"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Name"
-                />
-            </div>
+        <div className={styles.card}>
+            {isLoading ? (
+                <p>Loading...</p>
+            ) : (
+                <form className={ styles.form} onSubmit={handleSubmit}>
+                    <h3>{isEditMode?"Edit contact":"New contact"}</h3>
+                    <div className={styles.field}>
+                        <label htmlFor="inputName">Name:</label>
+                        <input
+                            type="text"
+                            id="inputName"
+                            name="inputName"
+                            value={name}
+                            required
+                            onChange={(e) => setName(e.target.value)}
+                            placeholder="Name"
+                        />
+                    </div>
+                    <div className={styles.field}>
+                        <label htmlFor="inputPhone">Phone:</label>
+                        <input
+                            type="tel"
+                            id="inputPhone"
+                            name="inputPhone"
+                            value={phone}
+                            required
+                            onChange={(e) => setPhone(e.target.value)}
+                            placeholder="Phone"
+                        />
+                    </div>
+                    <div className={styles.field}>
+                        <label htmlFor="inputEmail">E-mail:</label>
+                        <input
+                            type="email"
+                            id="inputEmail"
+                            name="inputEmail"
+                            value={email}
+                            required
+                            onChange={(e) => setEmail(e.target.value)}
+                            placeholder="Email"
+                        />
+                    </div>
 
-            <div className={styles.buttonGroup}>
-                <button className={styles.cancelButton}
-                    type="button"
-                    onClick={() => navigate(ROUTES.contacts)}
-                    disabled={isSubmitting}
-                >
-                    Cancel
-                </button>
-                <button className={styles.saveButton}
-                    type="submit"
-                    disabled={isSubmitting}
-                >
-                    {drawSubmitButtonText()}
-                </button>
-            </div>
+                    <div className={styles.buttonGroup}>
+                        {saveError && <p>Failed to save: {saveError.message}</p> }
 
-        </form>
+                        <button className={styles.cancelButton}
+                            type="button"
+                            onClick={() => navigate(ROUTES.contacts)}
+                            disabled={isSubmitting}
+                        >
+                            Cancel
+                        </button>
+                        <button className={styles.saveButton}
+                            type="submit"
+                            disabled={isSubmitting}
+                        >
+                            {drawSubmitButtonText()}
+                        </button>
+                    </div>
+                </form>
+            )}
+        </div>
     );
 } 
