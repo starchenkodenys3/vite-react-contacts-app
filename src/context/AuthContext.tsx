@@ -1,5 +1,6 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useCallback, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import type { User } from '../types';
 
 // Описываем, какие данные и методы будут доступны в нашем контексте
@@ -15,21 +16,30 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const STORAGE_KEY = 'contacts_app_user';
 
 export function AuthProvider({ children }: { children: ReactNode }) { 
+  const queryClient = useQueryClient();
+
     // Инициализируем состояние из localStorage (передаем функцию, чтобы читать 1 раз при старте)
-    const [user, setUser] = useState<User | null>(() => {
+  const [user, setUser] = useState<User | null>(() => {
+      try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        return saved ? (JSON.parse(saved) as User): null;
+        return saved ? (JSON.parse(saved) as User) : null;
+      }
+      catch { 
+        localStorage.removeItem(STORAGE_KEY);
+        return null;
+      }
     });
 
-    const login = (userData: User) => { 
-        setUser(userData);
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
-    }
+  const login = useCallback((userData: User) => {
+    setUser(userData);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
+  }, []);
 
-    const logout = () => { 
-        setUser(null);
-        localStorage.removeItem(STORAGE_KEY);
-    }
+  const logout = useCallback(() => {
+    setUser(null);
+    localStorage.removeItem(STORAGE_KEY);
+    queryClient.clear(); // очищаем кеш запросов
+  }, [queryClient]);
 
   return (
     <AuthContext.Provider value={{ user, login, logout }}>
@@ -37,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     </AuthContext.Provider>
   );
 }
+
 // Удобный кастомный хук для использования в компонентах
 export function useAuth() {
   const context = useContext(AuthContext);
