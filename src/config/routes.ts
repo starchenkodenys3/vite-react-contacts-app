@@ -5,4 +5,5 @@ export const ROUTES = {
     editContact: (id: string) => `/contacts/${id}/edit`,
     about: '/about',
     login: '/login',
+    logout: '/logout'
 }
