@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import type { User } from '../types';
+import type { User } from '../types/types';
 
 // Описываем, какие данные и методы будут доступны в нашем контексте
 interface AuthContextType { 

@@ -1,6 +1,6 @@
 // Запросы для контактов и пользователей 
 import { apiClient } from './client';
-import type { Contact, ContactInput, User, UserInput, LoginInput } from '../types/index';
+import type { Contact, ContactInput, User, UserInput, LoginInput } from '../types/types';
 
 //--- Пользователи (Эмуляция входа/регистрации) ---
 // найти пользователя по e-mail
