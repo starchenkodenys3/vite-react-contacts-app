@@ -15,7 +15,7 @@ export const counterSlice = createSlice({
   initialState,
   reducers: {
     increment: incrementAction,
-    decrement: decrementAction,
+    decrement: decrementAction, 
     // Use the PayloadAction type to declare the contents of `action.payload`
     incrementByAmount: incrementByAmountAction
   }
@@ -25,6 +25,6 @@ export const counterSlice = createSlice({
 export const { increment, decrement, incrementByAmount } = counterSlice.actions
 
 // Other code such as selectors can use the imported `RootState` type
-export const selectCount = (state: RootState) => state.counter.value
+export const selectCount = (state: RootState) => state.counter.value 
 
-export default counterSlice.reducer
+export default counterSlice.reducer 

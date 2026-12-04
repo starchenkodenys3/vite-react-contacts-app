@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { useNavigate } from 'react-router';
-import { useMutation } from '@tanstack/react-query';
-import { findUserByEmail, registerUser } from '../api/endpoints';
+//import { useMutation } from '@tanstack/react-query';
+import { useAppDispatch, useAppSelector } from '../app/hooks'; 
+//import { findUserByEmail, registerUser } from '../api/endpoints';
+import { fetchUserByEmail, registerUserThunk, clearUserError } from '../redux/users/usersSlice';
 import { useAuth } from '../context/AuthContext';
 import { ROUTES } from '../config/routes';
 import styles from './LoginPage.module.scss';
@@ -11,55 +13,34 @@ export const LoginPage = () => {
     const [isRegister, setIsRegister] = useState(false); // false = Вход, true = Регистрация
     const [email, setEmail] = useState('');
     const [name, setName] = useState('');
-    const [errorMsg, setErrorMsg] = useState('');
+
+    const dispatch = useAppDispatch();
+    const { isLoading, error } = useAppSelector((state) => state.users);
 
     const { login } = useAuth();
     const navigate = useNavigate();
 
-    // мутация для входа (ищем пользователя по email) у нас действие разовое (по кнопке)
-    // и удобные коллбэки поэтому мутация а не query 
-    const loginMutation = useMutation({
-        mutationFn: findUserByEmail,
-        onSuccess: (foundUser) => {
-            if (!foundUser) {
-                setErrorMsg('User with entered e-mail is not found. Please register!');
-                return;
-            }
-            login(foundUser);
-            navigate(ROUTES.contacts);
-        },
-        onError: () => setErrorMsg('Server connection error!'),
-    });
-
-    // Мутация для РЕГИСТРАЦИИ (проверяем, не занят ли email, и создаем пользователя)
-    const registerMutation = useMutation({
-        mutationFn: async () => { 
-            const isUserExist = await findUserByEmail({ email });
-            if (isUserExist) { 
-                throw new Error('This e-mail already exists!');        
-            }
-            return registerUser({ email, name });
-        },
-        onSuccess: (createdUser) => { 
-            login(createdUser);
-            navigate(ROUTES.contacts);
-        },
-        onError: (err: Error) => setErrorMsg(err.message),
-    })
-
-    const handleSubmit = (e: SubmitEvent<HTMLFormElement>) => { 
+    const tabSwitch = (registerMode: boolean) => { 
+        setIsRegister(registerMode);
+        dispatch(clearUserError());
+    }
+    const handleSubmit = async (e: SubmitEvent<HTMLFormElement>) => { 
         e.preventDefault();
-        setErrorMsg('');
+        const trimmedEmail = email.trim();
+        const trimmedName = name.trim();
 
-        if (isRegister) {
-            registerMutation.mutate();
+        try {
+            const user = isRegister
+                ? await dispatch(registerUserThunk({ email: trimmedEmail, name: trimmedName })).unwrap()
+                : await dispatch(fetchUserByEmail({ email: trimmedEmail })).unwrap();   
+
+            login(user);
+            navigate(ROUTES.contacts);
         }
-        else { 
-            loginMutation.mutate({ email });
+        catch { 
+            // Ошибка уже сохранена в state.users.error и отобразится под формой
         }
     }
-
-    const isPending = loginMutation.isPending || registerMutation.isPending;
 
     return (
         <div className={styles.card}>
@@ -67,14 +48,14 @@ export const LoginPage = () => {
                 <button
                     type="button"
                     className={`${styles.tab} ${!isRegister ? styles.activeTab : ''}`}
-                    onClick={() => { setIsRegister(false); setErrorMsg(''); }}
+                    onClick={() => tabSwitch(false)}
                 >
                     Sign in
                 </button>
                 <button
                     type="button"
                     className={`${styles.tab} ${isRegister ? styles.activeTab : ''}`}
-                    onClick={() => { setIsRegister(true); setErrorMsg(''); }}
+                    onClick={() => tabSwitch(true)}
                 >
                     Sign up
                 </button>
@@ -105,10 +86,10 @@ export const LoginPage = () => {
                     />
                 </div>
 
-                {errorMsg && <p className={styles.error}>{errorMsg}</p>}
+                {error && <p className={styles.error}>{error}</p>}
 
-                <button type="submit" disabled={isPending} className={styles.submitBtn}>
-                    {isPending ? 'Loading...' : isRegister ? 'Sign up' : 'Sign in'}
+                <button type="submit" disabled={isLoading} className={styles.submitBtn}>
+                    {isLoading ? 'Loading...' : isRegister ? 'Sign up' : 'Sign in'}
                 </button>
             </form>
         </div>
