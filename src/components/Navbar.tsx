@@ -1,11 +1,11 @@
 // Шапка навигации 
 import { NavLink } from 'react-router';
-import { useAuth } from '../context/AuthContext';
+import { useAppSelector } from '../app/hooks';
 import { ROUTES } from '../config/routes';
 import styles from './Navbar.module.scss';
 
 export function Navbar() { 
-    const { user } = useAuth();
+    const user = useAppSelector((state) => state.users.currentUser);
 
     // Типизируем параметр isActive от NavLink
     const getLinkClass = ({ isActive }: { isActive: boolean }) =>

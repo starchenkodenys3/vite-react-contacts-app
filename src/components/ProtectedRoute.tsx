@@ -1,10 +1,10 @@
 // Компонент защиты маршрутов
 import { Navigate, Outlet } from 'react-router';
-import { useAuth } from '../context/AuthContext';
+import { useAppSelector } from '../app/hooks';
 import { ROUTES } from '../config/routes';
 
 export function ProtectedRoute() { 
-    const { user } = useAuth();
+    const user = useAppSelector((state) => state.users.currentUser);
 
     if (!user) { 
         return <Navigate to={ROUTES.login} replace />

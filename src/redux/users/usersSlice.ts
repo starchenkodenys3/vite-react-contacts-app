@@ -2,19 +2,33 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
 import { findUserByEmail, registerUser } from '../../api/endpoints'
 import type { User, LoginInput, UserInput } from '../../types/types'
 
+const STORAGE_KEY = 'contacts_app_user'; // для localStorage
+
 interface UsersState {
   currentUser: User | null;
   isLoading: boolean;
   error: string | null;
 };
 
+// вспомогательная функция загрузки пользователя при старте из localStorage
+const loadUserFromStorage = (): User | null => { 
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? (JSON.parse(saved) as User) : null;
+  }
+  catch { 
+    localStorage.removeItem(STORAGE_KEY);
+    return null;
+  }
+}
+
 const initialState: UsersState = {
-  currentUser: null,
+  currentUser: loadUserFromStorage(),
   isLoading: false,
   error: null
 };
 
-// Экспортируем thunk, чтобы вызывать его в компоненте через dispatch
+// поиск пользователья по почте 
 export const fetchUserByEmail = createAsyncThunk(
   'users/fetchUserByEmail',
   async (loginData: LoginInput, { rejectWithValue }) => { 
@@ -33,7 +47,7 @@ export const fetchUserByEmail = createAsyncThunk(
   } 
 );
 
-// 2. Thunk для регистрации (повторяет логику проверки email из LoginPage)
+// Thunk для регистрации
 export const registerUserThunk = createAsyncThunk(
   'users/registerUserThunk',
   async (userData: UserInput, { rejectWithValue }) => { 
@@ -61,6 +75,11 @@ export const usersSlice = createSlice({
   reducers: {
     clearUserError: (state) => { 
       state.error = null;
+    },
+    logoutUser: (state) => { 
+      state.currentUser = null;
+      state.error = null;
+      localStorage.removeItem(STORAGE_KEY);
     }
 
   },
@@ -74,6 +93,7 @@ export const usersSlice = createSlice({
       .addCase(fetchUserByEmail.fulfilled, (state, action) => {
         state.isLoading = false;
         state.currentUser = action.payload;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(action.payload));
       })
 
       .addCase(fetchUserByEmail.rejected, (state, action) => { 
@@ -90,6 +110,7 @@ export const usersSlice = createSlice({
       .addCase(registerUserThunk.fulfilled, (state, action) => {
         state.isLoading = false;
         state.currentUser = action.payload;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(action.payload));
       })
 
       .addCase(registerUserThunk.rejected, (state, action) => { 
@@ -99,6 +120,6 @@ export const usersSlice = createSlice({
   }
 })
 
-export const { clearUserError } = usersSlice.actions;
+export const { clearUserError, logoutUser } = usersSlice.actions;
 
 export default usersSlice.reducer;

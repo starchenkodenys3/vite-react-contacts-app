@@ -14,6 +14,11 @@
       "email": "denys@test.com",
       "name": "Denys",
       "id": "cK-MPGIlh7c"
+    },
+    {
+      "email": "test@test.com",
+      "name": "test user",
+      "id": "JJjLdkIbC9s"
     }
   ],
   "contacts": [

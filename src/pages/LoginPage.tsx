@@ -1,11 +1,8 @@
 import { useState } from 'react';
 import type { SubmitEvent } from 'react';
 import { useNavigate } from 'react-router';
-//import { useMutation } from '@tanstack/react-query';
 import { useAppDispatch, useAppSelector } from '../app/hooks'; 
-//import { findUserByEmail, registerUser } from '../api/endpoints';
 import { fetchUserByEmail, registerUserThunk, clearUserError } from '../redux/users/usersSlice';
-import { useAuth } from '../context/AuthContext';
 import { ROUTES } from '../config/routes';
 import styles from './LoginPage.module.scss';
 
@@ -17,7 +14,6 @@ export const LoginPage = () => {
     const dispatch = useAppDispatch();
     const { isLoading, error } = useAppSelector((state) => state.users);
 
-    const { login } = useAuth();
     const navigate = useNavigate();
 
     const tabSwitch = (registerMode: boolean) => { 
@@ -30,11 +26,10 @@ export const LoginPage = () => {
         const trimmedName = name.trim();
 
         try {
-            const user = isRegister
+            isRegister
                 ? await dispatch(registerUserThunk({ email: trimmedEmail, name: trimmedName })).unwrap()
                 : await dispatch(fetchUserByEmail({ email: trimmedEmail })).unwrap();   
 
-            login(user);
             navigate(ROUTES.contacts);
         }
         catch { 

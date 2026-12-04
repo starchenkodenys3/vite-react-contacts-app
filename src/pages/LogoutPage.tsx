@@ -1,14 +1,15 @@
 import { useEffect } from 'react';
 import { Navigate } from 'react-router';
-import { useAuth } from '../context/AuthContext';
+import { useAppDispatch  } from '../app/hooks'; 
 import { ROUTES } from '../config/routes';
+import { logoutUser } from '../redux/users/usersSlice';
 
 export function LogoutPage() { 
-    const { logout } = useAuth();
+    const dispatch = useAppDispatch();
 
     useEffect(() => {
-        logout();
-    }, [logout]);
+        dispatch(logoutUser());
+    }, [dispatch]);
 
     return <Navigate to={ ROUTES.login} replace />
 }
