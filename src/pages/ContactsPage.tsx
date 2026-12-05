@@ -1,26 +1,21 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getContacts, deleteContact } from '../api/endpoints';
+import { useAppDispatch, useAppSelector } from '../app/hooks'; 
+import { fetchContacts, removeContactThunk } from '../redux/contacts/contactsSlice'
 import { ROUTES } from '../config/routes';
 import styles from './ContactsPage.module.scss';
 
 export const ContactsPage = () => { 
-    const queryClient = useQueryClient();
+    const dispatch = useAppDispatch();
+    const { items: data, isLoading, isSubmitting, deletingId, error } = useAppSelector((state) => state.contacts);
 
-    const { data, isLoading, isError, error } = useQuery({
-        queryKey: ['contacts'],
-        queryFn: getContacts,
-    });
-
-    const deleteMutation = useMutation({
-        mutationFn: deleteContact,
-        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['contacts'] }), 
-        onError: () => alert('Failed to delete contact')
-    });
-
+    useEffect(() => { 
+        dispatch(fetchContacts());
+    }, [dispatch])
+    
     if (isLoading) return <p>Contacts is loading...</p>
 
-    if (isError) return <p>Loading error! {error.message}</p>
+    if (error) return <p>Loading error! {error}</p>
  
 
     return (
@@ -50,9 +45,9 @@ export const ContactsPage = () => {
                                 </Link>
                                 <button
                                     className={styles.deleteBtn}
-                                    onClick={() => deleteMutation.mutate(item.id)}
+                                    onClick={() => dispatch(removeContactThunk(item.id))}
                                     title="Delete"
-                                    disabled={deleteMutation.isPending && deleteMutation.variables === item.id}
+                                    disabled={isSubmitting && deletingId === item.id}
                                 >
                                     🗑️
                                 </button>

@@ -1,11 +1,13 @@
 import { configureStore } from '@reduxjs/toolkit';
 import counterReducer from '../redux/counter/counterSlice';
 import usersReducer from '../redux/users/usersSlice';
+import contactsReducer from '../redux/contacts/contactsSlice'
 
 export const store = configureStore({
     reducer: {
         counter: counterReducer,
         users: usersReducer,
+        contacts: contactsReducer
     }
 })
 
