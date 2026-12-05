@@ -1,6 +1,6 @@
-# Contact List Application
+# Contact List Application (Redux Toolkit Edition)
 
-An educational **Contact List** web application built with React, TypeScript, Vite, React Router, and TanStack Query. The app allows users to register or sign in and manage their personal contacts with full CRUD functionality.
+An educational **Contact List** web application built with React, TypeScript, Vite, React Router, and Redux Toolkit. The app allows users to register or sign in and manage their personal contacts with full CRUD functionality.
 
 **Author:** Denys Starchenko
 
@@ -11,20 +11,20 @@ An educational **Contact List** web application built with React, TypeScript, Vi
 - **Frontend Framework:** React + TypeScript
 - **Build Tool:** Vite
 - **Routing:** React Router
-- **Data Fetching & State Management:** TanStack Query (React Query)
+- **State Management & Async Logic:** Redux Toolkit (`createSlice`, `createAsyncThunk`) + React Redux
 - **Styling:** SCSS Modules + CSS Custom Properties (Variables) & Mixins
 
 ---
 
 ## Features
 
-- **Authentication & Route Protection:** Sign in with an existing email or register a new account, with protected private routes (`ProtectedRoute`) for authenticated users.
+- **Authentication & Route Protection:** Sign in with an existing email or register a new account via Redux async thunks, with persistent session storage (`localStorage`) and protected routes (`ProtectedRoute` / `GuestRoute`).
 - **Contacts Management (CRUD):**
   - View the list of all saved contacts.
   - Create a new contact (Name, Phone, E-mail).
-  - Edit existing contact details.
-  - Delete contacts with instant cache invalidation.
-- **Optimistic & Cached Data:** Automatic query caching, loading states, and error handling powered by TanStack Query.
+  - Edit existing contact details (with automatic fallback fetch on page reload).
+  - Delete contacts with per-item loading state tracking.
+- **Centralized State Architecture:** Predictable state updates, loading indicators, and error handling across `users` and `contacts` slices.
 - **Modular Styling:** Reusable SCSS mixins and CSS color variables for consistent UI design across all pages and components.
 
 ---
@@ -34,12 +34,13 @@ An educational **Contact List** web application built with React, TypeScript, Vi
 ```text
 src/
 ├── api/            # API endpoints for contacts and user authentication
-├── components/     # Reusable UI and routing components (Navbar, ProtectedRoute)
+├── app/            # Redux store configuration and typed hooks (useAppDispatch, useAppSelector)
+├── components/     # Reusable UI and routing components (Navbar, ProtectedRoute, GuestRoute)
 ├── config/         # Application route constants
-├── context/        # React Context for authentication state
-├── pages/          # Page components (Contacts, ContactForm, Login, About)
+├── pages/          # Page components (Contacts, ContactForm, Login, Logout, About)
+├── redux/          # Feature slices and async thunks (usersSlice, contactsSlice)
 ├── styles/         # Global CSS variables and reusable SCSS mixins
-└── types/          # TypeScript interfaces and type definitions (index.ts)
+└── types/          # TypeScript interfaces and type definitions
 ```
 
 ---

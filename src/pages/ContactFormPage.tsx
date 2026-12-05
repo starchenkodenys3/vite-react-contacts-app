@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import type { SubmitEvent  } from 'react';
 import { useParams, useNavigate } from 'react-router';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getContactById, createContact, updateContact } from '../api/endpoints';
+import { useAppDispatch, useAppSelector } from '../app/hooks'; 
+import { editContactThunk, fetchContacts, addContactThunk, clearContactsError } from '../redux/contacts/contactsSlice'
 import { ROUTES } from '../config/routes';
 import styles from './ContactFormPage.module.scss';
 
@@ -10,54 +10,46 @@ export const ContactFormPage = () => {
     const { id } = useParams();
     const isEditMode = Boolean(id);  // режим редактирования
 
+    const dispatch = useAppDispatch();
+    const { items, isLoading, isSubmitting,  error } = useAppSelector((state) => state.contacts);
+
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [phone, setPhone] = useState('');
 
     const navigate = useNavigate();
-    const queryClient = useQueryClient();
 
-    // чтение
-    const {
-        data,
-        isLoading,
-        isError: isLoadError,
-        error: loadError
-    } = useQuery({
-        queryKey: ['contacts', id],
-        queryFn: () => getContactById(id!),
-        enabled: isEditMode
-    });
+    // ддля очистик ошибки, если она была и нажали
+    useEffect(() => {
+        dispatch(clearContactsError());
+
+        return () => {
+            dispatch(clearContactsError());
+        };
+    }, [dispatch]);
 
     useEffect(() => {
-        if (data) {
-            setName(data.name);
-            setEmail(data.email);
-            setPhone(data.phone);
+        if (isEditMode) { // попробуем найти контакт без запроса на сервер
+            const editContact = items.find((item) => item.id === id);
+
+            if (editContact) {
+                setName(editContact.name);
+                setPhone(editContact.phone);
+                setEmail(editContact.email);
+            }
+            else if (items.length === 0) {
+                // если пользователь обновил страницу (F5) прямо на /contacts/edit/:id
+                // и массив items в Redux еще пустой — подгрузим контакты с сервера!
+                dispatch(fetchContacts());
+            }
+            else if (items.length > 0) { // если в списке есть, но ид нет (/contacts/999999/edit)
+                navigate(ROUTES.contacts, { replace: true });
+            }
         }
-    }, [data]);
-
-    const handleMutationSucces = () => { 
-        queryClient.invalidateQueries({ queryKey: ['contacts'] });
-        navigate(ROUTES.contacts);
-    }
-    
-    // создание
-    const createMutation = useMutation({
-        mutationFn: createContact,
-        onSuccess: handleMutationSucces,
-    });
-
-    // редактирование
-    const updateMutation = useMutation({
-        mutationFn: updateContact,
-        onSuccess: handleMutationSucces
-    });
-
-
+    }, [isEditMode, id, items, dispatch]);
 
     // обработчик Submit 
-    const handleSubmit = (event: SubmitEvent<HTMLFormElement>) => { 
+    const handleSubmit = async (event: SubmitEvent<HTMLFormElement>) => { 
         event.preventDefault();
 
         const trimmedData = {
@@ -68,13 +60,18 @@ export const ContactFormPage = () => {
 
         if (!trimmedData.name || !trimmedData.phone || !trimmedData.email) return;
 
-        if (isEditMode && id) {
-            updateMutation.mutate({ id:id!, ...trimmedData });
+        try {
+            if (isEditMode && id) {
+                await dispatch(editContactThunk({ id, ...trimmedData })).unwrap();
+            }
+            else {
+                await dispatch(addContactThunk(trimmedData)).unwrap();
+            }
+            navigate(ROUTES.contacts);
         }
-        else { 
-            createMutation.mutate(trimmedData);
-        }
+        catch { 
 
+        }
     }
 
     const drawSubmitButtonText = () => {
@@ -83,12 +80,6 @@ export const ContactFormPage = () => {
         }
         return isSubmitting ? "Creating..." : "Create";
     };
-
-    const isSubmitting = createMutation.isPending || updateMutation.isPending;
-    const saveError = createMutation.error || updateMutation.error;
-
-
-    if (isLoadError) return <p>Loading error! {loadError.message}</p>
     
     return (
         <div className={styles.card}>
@@ -135,7 +126,7 @@ export const ContactFormPage = () => {
                     </div>
 
                     <div className={styles.buttonGroup}>
-                        {saveError && <p>Failed to save: {saveError.message}</p> }
+                        {error && <p>Failed to save: {error}</p> }
 
                         <button className={styles.cancelButton}
                             type="button"

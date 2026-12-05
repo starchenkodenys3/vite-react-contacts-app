@@ -1,5 +1,6 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit'
-import { getContacts, createContact, updateContact, deleteContact} from '../../api/endpoints'
+import { getContacts, createContact, updateContact, deleteContact } from '../../api/endpoints'
+import { logoutUser } from '../users/usersSlice';
 import type { Contact, ContactInput } from '../../types/types'
 
 interface ContactsState { 
@@ -53,9 +54,19 @@ export const removeContactThunk = createAsyncThunk(
 export const contactsSlice = createSlice({
   name: 'contacts',
   initialState,
-  reducers: {},
+  reducers: {
+    clearContactsError: (state) => { 
+      state.error = null;
+    }
+  },
   extraReducers: (builder) => {
     builder
+      // для очистки списка контактов при logout
+      .addCase(logoutUser, (state) => { 
+        state.items = [];
+        state.error = null;
+      })
+
       // список
       .addCase(fetchContacts.pending, (state) => {
         state.isLoading = true;
@@ -121,4 +132,5 @@ export const contactsSlice = createSlice({
   }
 })
 
+export const { clearContactsError } = contactsSlice.actions; 
 export default contactsSlice.reducer;
