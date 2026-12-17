@@ -57,8 +57,8 @@ src/
 1. **Clone the repository:**
 
    ```bash
-   git clone <your-repository-url>
-   cd <project-folder>
+   git clone https://github.com/starchenkodenys3/vite-react-contacts-app.git
+   cd vite-react-contacts-app
    ```
 
 2. **Install dependencies:**
